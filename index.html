@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSU · Calendario comercial</title>
+<link rel="stylesheet" href="styles.css?v=2026-12-23a">
+</head>
+<body>
+<header class="top">
+  <div class="brand">OSU <span>· Calendario comercial</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-area="salas" class="on">Salas</button>
+    <button data-area="colchones">Colchones</button>
+    <button data-area="basecamas">Base camas</button>
+  </nav>
+  <div class="week">
+    <button id="prevW" title="Semana anterior">‹</button>
+    <span id="weekLbl"></span>
+    <button id="nextW" title="Semana siguiente">›</button>
+    <button id="todayW">Hoy</button>
+  </div>
+  <div class="actions">
+    <span id="modeBadge" class="badge"></span>
+    <button id="btnReload" class="ghost" title="Traer de nuevo la programación">↻</button>
+    <button id="btnMias" class="ghost">Mis reservas <b id="miasBadge" class="nb" hidden></b></button>
+    <button id="btnApartar" class="primary">+ Apartar cupo</button>
+    <button id="btnSettings" class="ghost" title="Tu nombre de asesor">⚙</button>
+  </div>
+</header>
+
+<section class="info">
+  <div class="note">🔒 <b>Solo lectura.</b> La programación la hace producción; aquí la ves en vivo. Puedes <b>apartar cupo</b> para un pedido que vas a cerrar.</div>
+  <div class="legend">
+    <span><i class="lg prog"></i>Programado</span>
+    <span><i class="lg resv"></i>Cupo apartado</span>
+    <span><i class="lg free"></i>Libre</span>
+    <span class="who" id="whoLbl"></span>
+  </div>
+</section>
+
+<section class="tools">
+  <div class="search">
+    <input id="q" type="search" placeholder="Buscar pedido, cliente o producto en todas las áreas…" autocomplete="off">
+    <div id="qRes" class="qres" hidden></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="soloMios"> Solo mis pedidos y reservas</label>
+  <span id="areaCap" class="areacap"></span>
+</section>
+
+<main id="days" class="days"></main>
+<p class="foot">Entrega al cliente = día de producción + 1 día (si cae domingo, pasa a lunes). <span id="appVer"></span></p>
+
+<!-- Apartar cupo -->
+<dialog id="dlgRes">
+  <form method="dialog" class="dlg">
+    <h3>Apartar cupo de producción</h3>
+    <div class="grid2">
+      <label>Área
+        <select id="rArea"><option value="salas">Salas</option><option value="colchones">Colchones</option><option value="basecamas">Base camas</option></select>
+      </label>
+      <label>Tipo de producto (categoría)
+        <select id="rCat"></select>
+      </label>
+      <label>Cantidad
+        <input id="rCant" type="number" min="1" max="50" step="1" value="1" inputmode="numeric">
+      </label>
+      <label>Día de producción
+        <select id="rFecha"></select>
+      </label>
+    </div>
+    <div id="rInfo" class="rinfo"></div>
+    <div class="grid2">
+      <label>Cliente *
+        <input id="rCli" type="text" maxlength="80" placeholder="Nombre del cliente">
+      </label>
+      <label>N° de pedido (si ya lo tienes)
+        <input id="rPed" type="text" maxlength="20" placeholder="Opcional">
+      </label>
+    </div>
+    <label>Nota para producción
+      <input id="rNota" type="text" maxlength="300" placeholder="Opcional: color, medida, urgencia…">
+    </label>
+    <p class="small">El cupo queda <b>apartado</b> para ti y producción lo ve en su calendario. Cuando producción programe ese N° de pedido en el área, la reserva pasa a <b>Usada</b> sola. Si el día pasa sin usarse, queda <b>Vencida</b>.</p>
+    <p id="rMsg" class="msg"></p>
+    <div class="dlg-btns">
+      <button value="cancel" class="ghost">Cancelar</button>
+      <button type="button" id="rOk" class="primary">Apartar cupo</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Mis reservas -->
+<dialog id="dlgMias" class="wide">
+  <form method="dialog" class="dlg">
+    <h3>Mis reservas <small id="miasWho"></small></h3>
+    <div id="miasList" class="mias"></div>
+    <div class="dlg-btns"><button value="cancel" class="primary">Cerrar</button></div>
+  </form>
+</dialog>
+
+<!-- Confirmar -->
+<dialog id="dlgAsk">
+  <form method="dialog" class="dlg">
+    <h3 id="askTitle"></h3>
+    <p id="askText"></p>
+    <div class="dlg-btns"><button value="no" class="ghost">No</button><button value="si" class="primary">Sí</button></div>
+  </form>
+</dialog>
+
+<!-- Configuración -->
+<dialog id="dlgSettings">
+  <form method="dialog" class="dlg">
+    <h3>Tu nombre de asesor</h3>
+    <label>Tu nombre de asesor (así aparece en tus reservas; úsalo igual que en AppSheet para ver tus pedidos)
+      <input id="cfgUser" type="text" placeholder="Ej.: Victoria Leon">
+    </label>
+    <p class="small">Se guarda solo en este navegador. Sirve para marcar tus reservas y tus pedidos.</p>
+    <div class="dlg-btns">
+      <button value="cancel" class="ghost">Cancelar</button>
+      <button type="button" id="cfgSave" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="demo-data.js?v=2026-12-23a"></script>
+<script src="app.js?v=2026-12-23a"></script>
+</body>
+</html>
