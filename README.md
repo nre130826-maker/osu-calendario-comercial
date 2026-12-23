@@ -4,7 +4,7 @@ Calendario para los asesores comerciales de OSU. Muestra **en vivo** la programa
 (Salas, Colchones y Base camas) y deja **apartar cupos** de producción. El asesor **no puede cambiar
 nada** de la programación: solo ve y aparta.
 
-- Cada día muestra la fecha de **producción** y la de **entrega al cliente** (producción + 1 día; si cae domingo, pasa a lunes).
+- Cada columna es un día de **entrega al cliente**: muestra lo que se entrega ese día y cuándo se produce (entrega = producción + 1 día; lo del sábado se entrega el lunes). La barra es la capacidad del día de producción.
 - Barra de capacidad por día: programado (azul) + cupos apartados (amarillo) + libre.
 - **Apartar cupo**: área, tipo de producto, cantidad, día, cliente y N° de pedido (opcional). Sugiere el primer día con cupo y no deja pasar la capacidad del día ni el máximo por día de cada tipo.
 - **Mis reservas**: estado de cada reserva (Activa, Usada, Liberada, Vencida). El asesor solo puede liberar las suyas.

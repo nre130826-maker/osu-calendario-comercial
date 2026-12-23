@@ -111,3 +111,5 @@ dialog::backdrop { background: rgba(15,25,40,.45); }
 .toast.err { background: var(--bad); }
 body.loading { cursor: progress; }
 @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .days { grid-template-columns: repeat(6, 82vw); } .actions { margin-left: 0; } }
+
+.day-h .e.pr { background: #eef1f6; color: var(--muted); }

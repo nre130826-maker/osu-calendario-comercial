@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2026-12-23a'; // debe coincidir con ?v= de index.html
+  const APP_VERSION = '2026-12-23b'; // debe coincidir con ?v= de index.html
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -36,6 +36,8 @@
   const hoy = () => (state.data && state.data.hoy) || iso(new Date());
   /** Entrega al cliente = producción + 1 día; domingo pasa a lunes (igual que producción). */
   function entregaCliente(f) { let d = addDays(parseISO(f), 1); if (d.getDay() === 0) d = addDays(d, 1); return iso(d); }
+  /** Día de producción que alimenta una fecha de entrega: el día anterior; el lunes recibe lo del sábado. */
+  function prodDe(entrega) { const d = parseISO(entrega); return iso(addDays(d, d.getDay() === 1 ? -2 : -1)); }
 
   // ───────── Utilidades ─────────
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,7 +198,7 @@
     return '<div class="it' + (mine ? ' mine' : '') + '" data-ped="' + esc(x.idPedido) + '">' +
       '<div class="t">' + esc(x.producto) + ' ×' + x.cantidad + '</div>' +
       '<div class="s">#' + esc(x.idPedido) + ' · ' + esc(x.cliente) + (x.vendedor ? ' · <i>' + esc(x.vendedor) + '</i>' : '') + '</div>' +
-      '<div class="ent">Entrega al cliente: ' + fmt(x.entregaCliente) + '</div>' +
+      '<div class="s">Producción: ' + fmt(x.fecha) + '</div>' +
       (tarde ? '<div class="late">⚠ Pactada con el cliente: ' + fmt(x.fechaPactada) + '</div>' : (x.fechaPactada ? '<div class="s">Pactada: ' + fmt(x.fechaPactada) + '</div>' : '')) +
       '<span class="tag' + (x.terminado ? ' done' : '') + '">' + (x.terminado ? '✓ Terminado' : 'Programado') + '</span></div>';
   }
@@ -205,7 +207,7 @@
     return '<div class="it rs' + (mine ? ' mine' : '') + '" data-ped="' + esc(r.idPedido) + '">' +
       '<div class="t">Cupo apartado · ' + esc(r.categoria) + ' ×' + r.cantidad + '</div>' +
       '<div class="s">' + esc(r.cliente) + (r.idPedido ? ' · #' + esc(r.idPedido) : '') + ' · <i>' + esc(r.asesor) + '</i></div>' +
-      '<div class="ent">Entrega al cliente: ' + fmt(r.entregaCliente) + '</div>' +
+      '<div class="s">Producción: ' + fmt(r.fecha) + '</div>' +
       (r.nota ? '<div class="s">' + esc(r.nota) + '</div>' : '') +
       '<span class="tag">' + r1(r.puntosTotal) + ' pts</span>' +
       (mine ? ' <button type="button" data-lib="' + esc(r.id) + '">Liberar</button>' : '') + '</div>';
@@ -213,21 +215,21 @@
   function renderDays() {
     const A = areaObj(), h = hoy(), solo = $('#soloMios').checked;
     if (!A) { $('#days').innerHTML = ''; return; }
-    $('#days').innerHTML = weekDates().map((f, i) => {
-      const u = uso(A, f), c = A.capacidad || 0;
+    $('#days').innerHTML = weekDates().map((ent, i) => {
+      const f = prodDe(ent), u = uso(A, f), c = A.capacidad || 0;
       const pp = c ? Math.min(100, u.prog / c * 100) : 0, pr = c ? Math.max(0, Math.min(100 - pp, u.resv / c * 100)) : 0;
       let items = u.items.slice().sort((x, y) => String(x.idPedido).localeCompare(String(y.idPedido))), res = u.res;
       if (solo) { items = items.filter((x) => esMio(x.vendedor)); res = res.filter((r) => esMio(r.asesor)); }
       const futuro = f > h;
       const libreTxt = !c ? 'Sin capacidad configurada' : u.libre > 0.001 ? '<b class="ok">Libre ' + u.libre + ' pts</b>' : '<b class="full">Sin cupo</b>';
-      return '<div class="day' + (f === h ? ' today' : '') + (f < h ? ' past' : '') + '">' +
-        '<div class="day-h"><div class="p"><b>' + DIAS[i] + ' ' + parseISO(f).getDate() + '</b><span>producción</span></div>' +
-        '<span class="e" title="Día de producción + 1 (domingo pasa a lunes)">Entrega cliente: ' + fmt(entregaCliente(f)) + '</span></div>' +
+      return '<div class="day' + (ent === h ? ' today' : '') + (ent < h ? ' past' : '') + '">' +
+        '<div class="day-h"><div class="p"><b>' + DIAS[i] + ' ' + parseISO(ent).getDate() + '</b><span>entregas al cliente</span></div>' +
+        '<span class="e pr" title="Lo que se entrega este día se produce el día anterior (lo del lunes, el sábado)">Se produce: ' + fmt(f) + '</span></div>' +
         '<div class="cap"><div class="bar"><i class="p" style="width:' + pp + '%"></i><i class="r" style="width:' + pr + '%"></i></div>' +
         '<div class="capt"><span>' + u.prog + (u.resv ? ' + ' + u.resv + ' apart.' : '') + ' / ' + c + ' pts</span>' + libreTxt + '</div>' +
-        (futuro && parseISO(f).getDay() !== 0 ? '<button type="button" class="capbtn" data-apartar="' + f + '"' + (c && u.libre <= 0.001 ? ' disabled title="Ese día ya no tiene cupo"' : '') + '>+ Apartar cupo este día</button>' : '') +
+        (futuro && parseISO(f).getDay() !== 0 ? '<button type="button" class="capbtn" data-apartar="' + f + '"' + (c && u.libre <= 0.001 ? ' disabled title="Ese día ya no tiene cupo"' : '') + '>+ Apartar cupo para entregar este día</button>' : '') +
         '</div><div class="list">' + res.map(resHtml).join('') + items.map(itemHtml).join('') +
-        (!res.length && !items.length ? '<div class="none">' + (solo ? 'Nada tuyo este día' : 'Nada programado') + '</div>' : '') + '</div></div>';
+        (!res.length && !items.length ? '<div class="none">' + (solo ? 'Nada tuyo para entregar este día' : 'Nada para entregar este día') + '</div>' : '') + '</div></div>';
     }).join('');
     marcarBusqueda();
   }
@@ -248,10 +250,10 @@
     if (!q) { box.hidden = true; marcarBusqueda(); return; }
     const hits = hitsBusqueda();
     box.innerHTML = hits.length ? hits.slice(0, 60).map(({ A, x, tipo }) =>
-      '<button type="button" data-go="' + A.area + '|' + x.fecha + '"><span class="qa">' + esc(A.nombre) + '<br><span class="qd">' + fmt(x.fecha) + '</span></span>' +
+      '<button type="button" data-go="' + A.area + '|' + x.entregaCliente + '"><span class="qa">' + esc(A.nombre) + '<br><span class="qd">Entrega ' + fmt(x.entregaCliente) + '</span></span>' +
       '<span><b>' + (tipo === 'res' ? 'Cupo apartado · ' + esc(x.categoria) : esc(x.producto)) + ' ×' + x.cantidad + '</b> · ' + (x.idPedido ? '#' + esc(x.idPedido) + ' · ' : '') + esc(x.cliente) +
       (tipo === 'prog' && x.terminado ? ' · ✓ Terminado' : '') + '</span>' +
-      '<span class="qe">Producción ' + fmt(x.fecha) + ' → entrega al cliente ' + fmt(x.entregaCliente) + '</span></button>').join('')
+      '<span class="qe">Entrega al cliente ' + fmt(x.entregaCliente) + ' · se produce ' + fmt(x.fecha) + '</span></button>').join('')
       : '<div class="none">“' + esc(q) + '” no está programado entre el ' + fmt(state.data.desde) + ' y el ' + fmt(state.data.hasta) + '. Si es un pedido nuevo, puede que producción aún no lo haya programado.</div>';
     box.hidden = document.activeElement !== $('#q') && !box.matches(':hover');
     marcarBusqueda();
@@ -274,7 +276,7 @@
     const prev = pref || $('#rFecha').value;
     $('#rFecha').innerHTML = diasFuturos().map((f) => {
       const m = cat ? motivoNoCabe(A, f, cat, cant) : '';
-      return '<option value="' + f + '"' + (m ? ' data-no="1"' : '') + '>' + fmt(f) + ' → entrega ' + fmt(entregaCliente(f)) + (m ? ' · sin cupo (' + esc(m) + ')' : ' · libre ' + uso(A, f).libre + ' pts') + '</option>';
+      return '<option value="' + f + '"' + (m ? ' data-no="1"' : '') + '>Entrega ' + fmt(entregaCliente(f)) + ' (se produce ' + fmt(f) + ')' + (m ? ' · sin cupo (' + esc(m) + ')' : ' · libre ' + uso(A, f).libre + ' pts') + '</option>';
     }).join('');
     if (prev && $('#rFecha').querySelector('option[value="' + prev + '"]')) $('#rFecha').value = prev;
     else { const p = primerCupo(A, cat, cant); if (p) $('#rFecha').value = p; }
@@ -286,10 +288,10 @@
     const cant = Math.max(1, Math.floor(+$('#rCant').value || 1)), f = $('#rFecha').value;
     if (!cat || !f) { $('#rInfo').innerHTML = 'No hay días cargados para apartar.'; return; }
     const pts = r1(cat.puntos * cant), m = motivoNoCabe(A, f, cat, cant), p = primerCupo(A, cat, cant);
-    $('#rInfo').innerHTML = '<div class="big">Producción ' + fmt(f) + ' → entrega al cliente ' + fmt(entregaCliente(f)) + '</div>' +
-      'Ocupa <b>' + pts + ' pts</b> de ' + (A.capacidad || 0) + ' del día. ' +
+    $('#rInfo').innerHTML = '<div class="big">Entrega al cliente ' + fmt(entregaCliente(f)) + '</div>Se produce el ' + fmt(f) + '. ' +
+      'Ocupa <b>' + pts + ' pts</b> de ' + (A.capacidad || 0) + ' de ese día de producción. ' +
       (m ? '<span class="bad">Ese día no cabe: ' + esc(m) + '.</span>' : '<span class="ok">Hay cupo.</span>') +
-      (p ? '<br>Primer día con cupo para ' + cant + ' × ' + esc(cat.nombre) + ': <b>' + fmt(p) + '</b> (entrega ' + fmt(entregaCliente(p)) + ')' + (p !== f ? ' <button type="button" id="rUsarPrimero">Usar ese día</button>' : '')
+      (p ? '<br>Primera entrega posible para ' + cant + ' × ' + esc(cat.nombre) + ': <b>' + fmt(entregaCliente(p)) + '</b> (se produce ' + fmt(p) + ')' + (p !== f ? ' <button type="button" id="rUsarPrimero">Usar esa fecha</button>' : '')
         : '<br><span class="bad">No hay cupo para esa cantidad en las próximas semanas cargadas.</span>');
     $('#rOk').disabled = !!m;
     const b = $('#rUsarPrimero'); if (b) b.onclick = () => { $('#rFecha').value = p; infoRes(); };
@@ -308,16 +310,16 @@
       cliente: $('#rCli').value.trim(), idPedido: $('#rPed').value.trim(), nota: $('#rNota').value.trim() };
     if (!p.cliente) { $('#rMsg').textContent = 'Escribe el nombre del cliente.'; $('#rMsg').className = 'msg err'; $('#rCli').focus(); return; }
     $('#rOk').disabled = true;
-    const e = await run('reservar', p, 'Cupo apartado: ' + A.nombre + ' · ' + fmt(p.fecha) + ' (entrega ' + fmt(entregaCliente(p.fecha)) + ')');
+    const e = await run('reservar', p, 'Cupo apartado: ' + A.nombre + ' · entrega ' + fmt(entregaCliente(p.fecha)) + ' (se produce ' + fmt(p.fecha) + ')');
     $('#rOk').disabled = false;
     if (e) { $('#rMsg').textContent = e; $('#rMsg').className = 'msg err'; if (state.data) llenarFechas(); return; }
     state.area = A.area; ls.set('osuc_area', state.area);
-    const sem = monday(parseISO(p.fecha)); if (iso(sem) !== iso(state.week)) { state.week = sem; load(); } else render();
+    const sem = monday(parseISO(entregaCliente(p.fecha))); if (iso(sem) !== iso(state.week)) { state.week = sem; load(); } else render();
     $('#dlgRes').close();
   }
   async function liberar(id) {
     const r = state.data.areas.flatMap((a) => a.reservas).find((x) => x.id === id); if (!r) return;
-    if (!(await ask('Liberar cupo', '¿Liberar el cupo de ' + r.categoria + ' ×' + r.cantidad + ' del ' + fmt(r.fecha) + ' para ' + r.cliente + '? Queda disponible para otros.'))) return;
+    if (!(await ask('Liberar cupo', '¿Liberar el cupo de ' + r.categoria + ' ×' + r.cantidad + ' (entrega ' + fmt(r.entregaCliente) + ') para ' + r.cliente + '? Queda disponible para otros.'))) return;
     run('cancelarReserva', { idReserva: id, asesor: cfg.user }, 'Cupo liberado');
   }
 
@@ -328,11 +330,11 @@
     $('#miasBadge').textContent = n; $('#miasBadge').hidden = !n;
   }
   function abrirMias() {
-    const l = misReservas().sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const l = misReservas().sort((a, b) => b.entregaCliente.localeCompare(a.entregaCliente));
     $('#miasWho').textContent = cfg.user ? '· ' + cfg.user : '';
     $('#miasList').innerHTML = !cfg.user ? '<p class="small">Escribe tu nombre de asesor en ⚙ para ver tus reservas.</p>' : !l.length ? '<p class="small">No tienes reservas entre el ' + fmt(state.data.desde) + ' y el ' + fmt(state.data.hasta) + '.</p>' :
-      '<table><thead><tr><th>Área</th><th>Producción</th><th>Entrega cliente</th><th>Cupo</th><th>Cliente</th><th>Estado</th><th></th></tr></thead><tbody>' +
-      l.map((r) => '<tr><td>' + esc(r.areaN) + '</td><td>' + fmt(r.fecha) + '</td><td>' + fmt(r.entregaCliente) + '</td><td>' + esc(r.categoria) + ' ×' + r.cantidad + ' · ' + r1(r.puntosTotal) + ' pts</td>' +
+      '<table><thead><tr><th>Área</th><th>Entrega cliente</th><th>Producción</th><th>Cupo</th><th>Cliente</th><th>Estado</th><th></th></tr></thead><tbody>' +
+      l.map((r) => '<tr><td>' + esc(r.areaN) + '</td><td><b>' + fmt(r.entregaCliente) + '</b></td><td>' + fmt(r.fecha) + '</td><td>' + esc(r.categoria) + ' ×' + r.cantidad + ' · ' + r1(r.puntosTotal) + ' pts</td>' +
         '<td>' + esc(r.cliente) + (r.idPedido ? ' · #' + esc(r.idPedido) : '') + (r.nota ? '<br><small>' + esc(r.nota) + '</small>' : '') + '</td><td><span class="st ' + esc(r.estado) + '">' + esc(r.estado) + '</span></td>' +
         '<td>' + (r.estado === 'Activa' ? '<button type="button" data-lib="' + esc(r.id) + '">Liberar</button>' : '') + '</td></tr>').join('') + '</tbody></table>' +
       '<p class="small">Usada = producción ya programó ese pedido (o la marcó como usada). Vencida = el día pasó sin usarse. Liberada = cancelada.</p>';

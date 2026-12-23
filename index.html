@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSU · Calendario comercial</title>
-<link rel="stylesheet" href="styles.css?v=2026-12-23a">
+<link rel="stylesheet" href="styles.css?v=2026-12-23b">
 </head>
 <body>
 <header class="top">
@@ -30,7 +30,7 @@
 </header>
 
 <section class="info">
-  <div class="note">🔒 <b>Solo lectura.</b> La programación la hace producción; aquí la ves en vivo. Puedes <b>apartar cupo</b> para un pedido que vas a cerrar.</div>
+  <div class="note">📦 Cada día muestra lo que se <b>entrega al cliente</b> ese día (se produce el día anterior). 🔒 Solo lectura: la programación la hace producción. Puedes <b>apartar cupo</b> para un pedido que vas a cerrar.</div>
   <div class="legend">
     <span><i class="lg prog"></i>Programado</span>
     <span><i class="lg resv"></i>Cupo apartado</span>
@@ -49,7 +49,7 @@
 </section>
 
 <main id="days" class="days"></main>
-<p class="foot">Entrega al cliente = día de producción + 1 día (si cae domingo, pasa a lunes). <span id="appVer"></span></p>
+<p class="foot">Las columnas son días de ENTREGA al cliente. Entrega = día de producción + 1 (lo producido el sábado se entrega el lunes). La barra es la capacidad del día de producción. <span id="appVer"></span></p>
 
 <!-- Apartar cupo -->
 <dialog id="dlgRes">
@@ -65,7 +65,7 @@
       <label>Cantidad
         <input id="rCant" type="number" min="1" max="50" step="1" value="1" inputmode="numeric">
       </label>
-      <label>Día de producción
+      <label>Fecha de entrega al cliente
         <select id="rFecha"></select>
       </label>
     </div>
@@ -124,7 +124,7 @@
 </dialog>
 
 <div id="toast" class="toast"></div>
-<script src="demo-data.js?v=2026-12-23a"></script>
-<script src="app.js?v=2026-12-23a"></script>
+<script src="demo-data.js?v=2026-12-23b"></script>
+<script src="app.js?v=2026-12-23b"></script>
 </body>
 </html>
