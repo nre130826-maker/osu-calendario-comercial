@@ -35,7 +35,7 @@ así que nadie puede editar la programación desde aquí.
 2. Ejecuta una vez `setupComercial` (acepta los permisos). Crea la hoja `OP_Reservas` en el mismo Google Sheet.
 3. **Implementar › Nueva implementación › Aplicación web**. Ejecutar como **Yo**; quién tiene acceso: **Cualquier usuario**. Copia la URL que termina en `/exec`.
 4. Abre `app.js` y pega la URL `/exec` en la línea `const API_URL = '';` (entre las comillas).
-5. **GitHub**: crea un repositorio nuevo (público), sube a la raíz `index.html`, `app.js`, `styles.css`, `demo-data.js` y `logo-osuhome.png` (la carpeta `apps-script/` es solo copia de respaldo del script) y activa **Settings › Pages** (rama `main`, carpeta `/root`).
+5. **GitHub**: crea un repositorio nuevo (público), sube los archivos de `docs/` a la raíz y activa **Settings › Pages** (rama `main`, carpeta `/root`).
 6. Comparte con los asesores el enlace de GitHub Pages (`https://<usuario>.github.io/<repo>/`). Para apartar cupos, cada asesor escribe su nombre en ⚙ la primera vez.
 7. En el Apps Script de **producción** pega el `Code.gs` nuevo y crea una **nueva versión** de la implementación (para que producción vea y cierre los cupos apartados).
 
@@ -52,3 +52,6 @@ así que nadie puede editar la programación desde aquí.
 - No se puede pasar la capacidad del día (programado + reservas activas) ni el máximo por día de la categoría.
 
 Sin URL configurada, la página funciona en **modo demo** con datos ficticios guardados solo en el navegador.
+
+## Espumas (2026-12-28a)
+Se agregó la línea Espumas (hoja `Osu espumas`). Si el Apps Script comercial aún no tiene la versión nueva, la pestaña muestra un aviso y no deja apartar cupo en esa área.

@@ -35,4 +35,15 @@ window.DEMO_COM = {
       ['Basecama Nube', 'Cama Nube 120x190', 1, 'Cliente Demo Mora', 'Asesor Dos'], ['Basecama Nido', 'Cama Nido 100x190', 1, 'Cliente Demo Soto', 'Asesor Tres'],
     ],
   },
+  espumas: {
+    nombre: 'Espumas', capacidad: 50,
+    categorias: [
+      { nombre: 'Bloques', puntos: 5, maxDia: 10 }, { nombre: 'Láminas', puntos: 0.1, maxDia: 500 },
+      { nombre: 'Retal', puntos: 0.01, maxDia: 0 }, { nombre: 'Espuma para producto', puntos: 1, maxDia: 50 },
+    ],
+    muestras: [
+      ['Láminas', 'Lámina D15 100x200x1,8', 120, 'Cliente Demo Pardo', 'Asesor Uno'], ['Bloques', 'Bloque D23 140x190', 2, 'Cliente Demo Interno', 'Asesor Dos'],
+      ['Láminas', 'Lámina D26 140x190x4', 30, 'Cliente Demo Gil', 'Asesor Tres'], ['Espuma para producto', 'Espuma sala Kioto', 1, 'Cliente Demo Rey', 'Asesor Uno'],
+    ],
+  },
 };

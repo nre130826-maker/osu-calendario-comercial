@@ -17,6 +17,7 @@ const AREAS = {
   salas: { nombre: 'Salas', hojaPedidos: 'solicitudpedid' },
   colchones: { nombre: 'Colchones', hojaPedidos: 'Osu-colchones' },
   basecamas: { nombre: 'Base camas', hojaPedidos: 'Osu Base camas' },
+  espumas: { nombre: 'Espumas', hojaPedidos: 'Osu espumas' },
 };
 const RESERVAS = 'OP_Reservas';
 const RESERVAS_HEAD = ['IDReserva', 'Area', 'Fecha', 'Categoria', 'Cantidad', 'PuntosUnit', 'PuntosTotal', 'Asesor', 'Cliente', 'IDpedido', 'Nota', 'Estado', 'Creada', 'Actualizado', 'CerradaPor'];

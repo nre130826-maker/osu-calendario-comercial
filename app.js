@@ -6,13 +6,13 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2026-12-23c'; // debe coincidir con ?v= de index.html
+  const APP_VERSION = '2026-12-28a'; // debe coincidir con ?v= de index.html
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const DCORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  const AREA_N = { salas: 'Salas', colchones: 'Colchones', basecamas: 'Base camas' };
+  const AREA_N = { salas: 'Salas', colchones: 'Colchones', basecamas: 'Base camas', espumas: 'Espumas' };
 
   const ls = {
     get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
@@ -187,6 +187,9 @@
     badge.textContent = isDemo() ? 'MODO DEMO' : 'Conectado · ' + (state.data.generado || '');
     badge.className = 'badge' + (isDemo() ? ' demo' : '');
     $('#whoLbl').textContent = cfg.user ? 'Asesor: ' + cfg.user : 'Configura tu nombre en ⚙';
+    // Áreas que el Apps Script aún no envía: no se pueden escoger para apartar cupo
+    $$('#rArea option').forEach((o) => { o.disabled = !areaObj(o.value); });
+    if ($('#rArea').selectedOptions[0] && $('#rArea').selectedOptions[0].disabled) { const ok = [...$('#rArea').options].find((o) => !o.disabled); if (ok) $('#rArea').value = ok.value; }
     const A = areaObj();
     $('#areaCap').textContent = A ? A.nombre + ': capacidad ' + (A.capacidad || 0) + ' pts/día' : '';
     renderDays(); renderBusqueda(); updateMias();
@@ -214,7 +217,7 @@
   }
   function renderDays() {
     const A = areaObj(), h = hoy(), solo = $('#soloMios').checked;
-    if (!A) { $('#days').innerHTML = ''; return; }
+    if (!A) { $('#days').innerHTML = state.data ? '<p class="muted" style="padding:20px">Esta área aún no está disponible: falta actualizar el Apps Script comercial (Nueva versión).</p>' : ''; return; }
     $('#days').innerHTML = weekDates().map((ent, i) => {
       const f = prodDe(ent), u = uso(A, f), c = A.capacidad || 0;
       const pp = c ? Math.min(100, u.prog / c * 100) : 0, pr = c ? Math.max(0, Math.min(100 - pp, u.resv / c * 100)) : 0;
@@ -299,6 +302,7 @@
   function abrirReserva(fecha) {
     if (!state.data) return;
     if (!cfg.user) { toast('Primero escribe tu nombre de asesor', true); $('#btnSettings').click(); return; }
+    if (!areaObj()) { toast('Esta área aún no está disponible para apartar cupo', true); return; }
     $('#rArea').value = state.area; llenarCats();
     $('#rCant').value = 1; $('#rCli').value = ''; $('#rPed').value = ''; $('#rNota').value = ''; $('#rMsg').textContent = ''; $('#rMsg').className = 'msg';
     $('#rFecha').innerHTML = ''; llenarFechas(fecha || '');
