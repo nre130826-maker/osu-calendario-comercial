@@ -36,10 +36,10 @@ window.DEMO_COM = {
     ],
   },
   espumas: {
-    nombre: 'Espumas', capacidad: 50,
+    nombre: 'Espumas', capacidad: 10,
     categorias: [
-      { nombre: 'Bloques', puntos: 5, maxDia: 10 }, { nombre: 'Láminas', puntos: 0.1, maxDia: 500 },
-      { nombre: 'Retal', puntos: 0.01, maxDia: 0 }, { nombre: 'Espuma para producto', puntos: 1, maxDia: 50 },
+      { nombre: 'Bloques', puntos: 1, maxDia: 10 }, { nombre: 'Láminas', puntos: 0.03, maxDia: 0 },
+      { nombre: 'Retal', puntos: 0, maxDia: 0 }, { nombre: 'Espuma para producto', puntos: 0.25, maxDia: 50 },
     ],
     muestras: [
       ['Láminas', 'Lámina D15 100x200x1,8', 120, 'Cliente Demo Pardo', 'Asesor Uno'], ['Bloques', 'Bloque D23 140x190', 2, 'Cliente Demo Interno', 'Asesor Dos'],

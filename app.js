@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2026-12-28a'; // debe coincidir con ?v= de index.html
+  const APP_VERSION = '2026-12-28b'; // debe coincidir con ?v= de index.html
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -41,7 +41,7 @@
 
   // ───────── Utilidades ─────────
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const r1 = (n) => Math.round(n * 10) / 10;
+  const r1 = (n) => Math.round(n * 100) / 100;
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const esMio = (nombre) => !!cfg.user && !!nombre && norm(nombre) === norm(cfg.user);
   function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => (t.className = 'toast'), 3500); }

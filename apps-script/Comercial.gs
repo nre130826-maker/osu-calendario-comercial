@@ -63,7 +63,7 @@ function handle_(p) {
 // ───────────────────────── Utilidades ─────────────────────────
 function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
 function norm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
-function r1_(n) { return Math.round(n * 10) / 10; }
+function r1_(n) { return Math.round(n * 100) / 100; }
 function hoy_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
 function table_(name) {
   const sh = ss_().getSheetByName(name);
